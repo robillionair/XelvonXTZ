@@ -13,7 +13,7 @@ function mount({reduced=false,fine=true}={}) {
   let now=0,sequence=0;
   const frames=new Map(),events={},documentEvents={},mediaEvents={};
   const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(target,key)=>target[key]||(()=>{})});
-  const canvas={style:{},hidden:false,getContext:()=>ctx};
+  const canvas={setAttribute(k,v){this[k]=v},style:{},hidden:false,getContext:()=>ctx};
   const button={setAttribute(key,value){this[key]=value;},addEventListener(name,fn){events['button:'+name]=fn;}};
   const media={matches:reduced,addEventListener(name,fn){mediaEvents[name]=fn;}};
   const document={hidden:false,querySelector:selector=>selector==='#spider'?canvas:button,documentElement:{addEventListener(name,fn){events['root:'+name]=fn;}},addEventListener(name,fn){documentEvents[name]=fn;}};
@@ -39,4 +39,26 @@ test('hidden tabs suspend animation; reduced-motion changes stop the loop',()=>{
   const app=mount();app.document.hidden=true;app.tick();assert.equal(app.frames.size,0);
   app.document.hidden=false;app.documentEvents.visibilitychange();assert.equal(app.frames.size,1);
   app.media.matches=true;app.mediaEvents.change();assert.equal(app.frames.size,0);
+});
+test('a successful pounce starts weaving and moving away breaks the silk',()=>{
+ const app=mount();
+ const move=x=>app.events.pointermove({pointerType:'mouse',clientX:x,clientY:480});
+ for(let i=0;i<80;i++)app.tick();
+ move(955);
+ for(let i=0;i<180&&app.canvas['data-phase']!=='wrap';i++)app.tick();
+ assert.equal(app.canvas['data-phase'],'wrap');
+ for(let i=0;i<60;i++)app.tick();
+ assert.equal(app.canvas['data-phase'],'wrap');
+ move(560);app.tick();
+ assert.equal(app.canvas['data-phase'],'retreat');
+});
+test('a missed jump never wraps an empty landing point',()=>{
+ const app=mount();
+ for(let i=0;i<80;i++)app.tick();
+ app.events.pointermove({pointerType:'mouse',clientX:955,clientY:480});
+ for(let i=0;i<180&&app.canvas['data-phase']!=='pounce';i++)app.tick();
+ assert.equal(app.canvas['data-phase'],'pounce');
+ app.events.pointermove({pointerType:'mouse',clientX:300,clientY:300});
+ for(let i=0;i<18;i++)app.tick();
+ assert.equal(app.canvas['data-phase'],'stalk');
 });

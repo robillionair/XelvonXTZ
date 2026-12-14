@@ -35,8 +35,7 @@
 const form=document.querySelector('#beta-form'),status=document.querySelector('#status'),submit=form.querySelector('button');
 form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity())return;submit.disabled=true;status.textContent='Saving your beta access…';document.querySelector('#unlocked').hidden=true;try{const data=new FormData(form);const response=await fetch('/api/anansi/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:data.get('email'),consent:data.get('consent')==='on',platform:'windows',website:data.get('website')||''}),signal:AbortSignal.timeout(15000)});const result=await response.json();if(!response.ok)throw Error(result.error||'Beta access is unavailable. Please try again.');if(typeof result.download!=='string'||!/^\/api\/anansi\/download\?token=[a-f0-9]{64}$/.test(result.download))throw Error('No valid download was returned. Please try again.');const link=document.querySelector('#installer');link.href=result.download;document.querySelector('#unlocked').hidden=false;status.textContent='Email saved. Your Windows beta is ready.';link.focus();}catch(error){status.textContent=error.name==='TimeoutError'?'The request timed out. Please try again.':error.message;}finally{submit.disabled=false;}});
 </script>
-<script id="spider-engine">
-/* One tiny procedural jumping spider. No WebGL, sprites or external runtime. */
+<script id="spider-engine">/* One tiny procedural jumping spider. No WebGL, sprites or external runtime. */
 (()=>{'use strict';
 const canvas=document.querySelector('#spider'),toggle=document.querySelector('#spider-toggle');
 if(!canvas||!toggle)return;
@@ -52,46 +51,105 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Ma
 function world(lx,ly){return{x:x+Math.cos(angle)*lx-Math.sin(angle)*ly,y:y+Math.sin(angle)*lx+Math.cos(angle)*ly};}
 function target(leg){const forward=[16,7,-3,-14][leg.row],spread=[19,25,25,21][leg.row]*(state==='crouch'?.7:1);return world(forward,leg.side*spread);}
 function plant(){feet.forEach(leg=>{const t=target(leg);Object.assign(leg,{x:t.x,y:t.y,progress:1,lift:0});});}
-function change(next){state=next;clock=0;}
+function change(next){
+ if(state==='pounce'){jump=0;plant()}
+ if(next==='wrap'){attack.start=angle;pointer.caught=true}
+ canvas.setAttribute?.('data-phase',next);state=next;clock=0;}
 function flee(){let dx=x-pointer.x,dy=y-pointer.y,len=Math.hypot(dx,dy)||1;escape.x=clamp(x+dx/len*150,42,w-42);escape.y=clamp(y+dy/len*150,42,h-42);change('flee');cooldown=1.8;}
 function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=112*dpr;canvas.height=112*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);x=clamp(x,35,w-35);y=clamp(y,35,h-35);plant();}
 function update(dt){elapsed+=dt;clock+=dt;cooldown=Math.max(0,cooldown-dt);const dx=pointer.x-x,dy=pointer.y-y,distance=Math.hypot(dx,dy);let tx=pointer.x,ty=pointer.y,speed=0;
 if(!pointer.active&&state!=='flee') {if(state!=='idle')change('idle');}
-if(state==='idle'){if(pointer.active){snap-=dt;if(snap<=0){angle+=clamp(wrap(Math.atan2(dy,dx)-angle),-.65,.65);snap=.3+Math.random()*.55;}if(distance>75&&clock>.8)change('stalk');else if(distance<=75&&cooldown===0&&clock>.7)change('crouch');}}
-else if(state==='stalk'){speed=distance>320?48:27;if(distance<72&&cooldown===0)change('crouch');}
-else if(state==='crouch'){if(clock>.4){attack.sx=x;attack.sy=y;attack.x=pointer.x;attack.y=pointer.y;angle=Math.atan2(attack.y-y,attack.x-x);change('pounce');}}
-else if(state==='pounce'){const t=clamp(clock/.19,0,1),ease=1-(1-t)**2;x=attack.sx+(attack.x-attack.sx)*ease;y=attack.sy+(attack.y-attack.sy)*ease;jump=Math.sin(t*Math.PI)*8;if(t>=1){escape.x=clamp(x-Math.cos(angle)*60,35,w-35);escape.y=clamp(y-Math.sin(angle)*60,35,h-35);change('retreat');cooldown=1.5;}}
+if(state==='idle'){if(pointer.active&&!pointer.caught){snap-=dt;if(snap<=0){angle+=clamp(wrap(Math.atan2(dy,dx)-angle),-.65,.65);snap=.3+Math.random()*.55;}if(distance>75&&clock>.8&&cooldown===0)change('stalk');else if(distance<=75&&cooldown===0&&clock>.7)change('crouch');}}
+else if(state==='stalk'){speed=Math.min(186,36+distance*.21)*(.82+.18*Math.sin(elapsed*13));if(distance<72&&cooldown===0)change('crouch');}
+else if(state==='crouch'){if(distance>105){change('stalk');return}if(clock>.33){attack.sx=x;attack.sy=y;attack.x=pointer.x;attack.y=pointer.y;angle=Math.atan2(attack.y-y,attack.x-x);change('pounce');}}
+else if(state==='pounce'){const t=clamp(clock/.19,0,1),ease=1-(1-t)**2;x=attack.sx+(attack.x-attack.sx)*ease;y=attack.sy+(attack.y-attack.sy)*ease;jump=Math.sin(t*Math.PI)*8;if(t>=1)change(Math.hypot(pointer.x-attack.x,pointer.y-attack.y)<19?'wrap':'stalk')}
+else if(state==='wrap'){
+ const t=clock/2.35,turn=attack.start+Math.min(1,t)*Math.PI*2.35;
+ const radius=18*Math.min(1,clock*5);
+ x=attack.x+radius*Math.cos(turn);y=attack.y+radius*Math.sin(turn);
+ angle=turn+Math.PI*.33;
+ if(t>=1||Math.hypot(pointer.x-attack.x,pointer.y-attack.y)>34){
+  escape.x=clamp(x+Math.cos(turn)*88,35,w-35);escape.y=clamp(y+Math.sin(turn)*88,35,h-35);
+  change('retreat');cooldown=3.8;
+ }
+}
 else if(state==='retreat'||state==='flee'){tx=escape.x;ty=escape.y;speed=state==='flee'?240:100;if(Math.hypot(tx-x,ty-y)<8||clock>1.1)change('idle');}
 if(speed){const heading=Math.atan2(ty-y,tx-x);angle+=wrap(heading-angle)*Math.min(1,dt*9);vx=Math.cos(heading)*speed;vy=Math.sin(heading)*speed;x+=vx*dt;y+=vy*dt;}else{vx=0;vy=0;}
-x=clamp(x,30,w-30);y=clamp(y,30,h-30);
+x=clamp(x,5,w-5);y=clamp(y,5,h-5);
+if(state==='pounce'){plant();return}
 // Feet are world-space anchors; alternate tetrapod groups lift together.
 if(!feet.some(leg=>leg.progress<1)) {const stretched=feet.some(leg=>{const t=target(leg);return Math.hypot(t.x-leg.x,t.y-leg.y)>9;});if(stretched){group=1-group;feet.filter(leg=>leg.group===group).forEach(leg=>{const t=target(leg);Object.assign(leg,{fromX:leg.x,fromY:leg.y,toX:t.x+vx*.10,toY:t.y+vy*.10,progress:0});});}}
 feet.forEach(leg=>{if(leg.progress<1){leg.progress=Math.min(1,leg.progress+dt/(state==='flee'?.065:.13));const t=leg.progress,e=t*t*(3-2*t);leg.x=leg.fromX+(leg.toX-leg.fromX)*e;leg.y=leg.fromY+(leg.toY-leg.fromY)*e;leg.lift=Math.sin(t*Math.PI)*4;}else leg.lift=0;});
 }
 function segment(ax,ay,bx,by,width,color){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();}
 function ellipse(ex,ey,rx,ry,fill){ctx.beginPath();ctx.ellipse(ex,ey,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();}
-function draw(){ctx.clearRect(0,0,112,112);canvas.style.transform=`translate3d(${(x-56).toFixed(2)}px,${(y-56).toFixed(2)}px,0)`;ctx.save();ctx.translate(56,56);ctx.rotate(angle);const crouch=state==='crouch'?1-Math.min(clock/.4,1)*.08:1;ctx.scale(crouch,crouch);
+// Silk is anchored to the landing point. A moving pointer breaks free.
+function weave(){
+ const t=clock/2.35;
+ ctx.save();ctx.translate(attack.x-x,attack.y-y);
+ ctx.globalAlpha=Math.min(1,clock*6,(1-t)*6);
+ const point=(i,r)=>{
+  const a=attack.start+i*Math.PI/5;
+  return [Math.cos(a)*r,Math.sin(a)*r*.9];
+ };
+ for(let i=0;i<10;i++){
+  const end=point(i,(29+3*Math.sin(i*7))*clamp(clock*6-i*.14,0,1));
+  segment(0,0,...end,.63,'#fff3d4b8');
+ }
+ let last=point(0,3);
+ for(let i=1;i<=Math.min(55,Math.floor(t*74));i++){
+  const r=3+i*.39,end=point(i,r),mid=point(i-.5,r*.73);
+  ctx.beginPath();ctx.moveTo(...last);ctx.quadraticCurveTo(...mid,...end);
+  ctx.strokeStyle=i%3?'#ffefd2d0':'#fffdf9';ctx.lineWidth=.65;ctx.stroke();
+  if(i%4===0)ellipse(...end,.82,.82,'#fff9e6');
+  last=end;
+ }
+ segment(...last,x-attack.x-13*Math.cos(angle),y-attack.y-13*Math.sin(angle),.8,'#fff6db');
+ ctx.restore();
+}
+function draw(){ctx.clearRect(0,0,112,112);canvas.style.transform=`translate3d(${(x-56).toFixed(2)}px,${(y-56).toFixed(2)}px,0)`;ctx.save();ctx.translate(56,56);if(state==="wrap")weave();ctx.rotate(angle);const crouch=state==='crouch'?1-Math.min(clock/.4,1)*.08:1;ctx.scale(crouch,crouch);
 // Contact shadow grows and separates during the jump.
 ctx.save();ctx.translate(2+jump*.25,3+jump*.6);ctx.filter='blur(2px)';ellipse(-3,0,17+jump*.3,12+jump*.2,'rgba(0,0,0,.7)');ctx.restore();ctx.translate(0,-jump);
-feet.forEach(leg=>{const hip={x:[7,3,-2,-6][leg.row],y:leg.side*5};const dx=leg.x-x,dy=leg.y-y;let fx=Math.cos(angle)*dx+Math.sin(angle)*dy,fy=-Math.sin(angle)*dx+Math.cos(angle)*dy;fy-=leg.side*leg.lift*.5;
+feet.forEach(leg=>{const hip={x:[7,3,-2,-6][leg.row],y:leg.side*5};const dx=leg.x-x,dy=leg.y-y;let fx=Math.cos(angle)*dx+Math.sin(angle)*dy,fy=-Math.sin(angle)*dx+Math.cos(angle)*dy;fy-=leg.side*leg.lift*.8;
 // Analytic two-bone IK; the knee is the intersection of two reach circles.
-const a=18,b=20,ux=fx-hip.x,uy=fy-hip.y,d=clamp(Math.hypot(ux,uy),.01,a+b-.01),dir=Math.atan2(uy,ux),offset=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));const bend=dir+leg.side*offset;const kx=hip.x+Math.cos(bend)*a,ky=hip.y+Math.sin(bend)*a;
+const a=14,b=16,ux=fx-hip.x,uy=fy-hip.y,d=clamp(Math.hypot(ux,uy),.01,a+b-.01),dir=Math.atan2(uy,ux),offset=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));const bend=dir+leg.side*(leg.row<2?-1:1)*offset;const kx=hip.x+Math.cos(bend)*a,ky=hip.y+Math.sin(bend)*a;
+ellipse(kx,ky,1.65,1.65,'#352c24');
 segment(hip.x+1,hip.y+3,kx+1,ky+3,3,'#0008');segment(kx+1,ky+3,fx+1,fy+3,2,'#0008');segment(hip.x,hip.y,kx,ky,2.8,'#4e4943');segment(hip.x-.4,hip.y-.5,kx-.4,ky-.5,.7,'#b2a897');segment(kx,ky,fx,fy,1.6,'#8a7d67');segment(kx-.3,ky-.4,fx-.3,fy-.4,.5,'#ded2b7');
+for(const t of [.22,.61]){
+ const sx=kx+(fx-kx)*t,sy=ky+(fy-ky)*t;
+ segment(sx,sy,sx+(fx-kx)*.11,sy+(fy-ky)*.11,1.8,'#372e26');
+}
 for(let j=1;j<=4;j++){const t=j/5,hx=kx+(fx-kx)*t,hy=ky+(fy-ky)*t;segment(hx,hy,hx-1.3,hy+leg.side*2,.4,'#c4b8a080');}});
 const abdomen=ctx.createRadialGradient(-9,-3,1,-7,0,11);abdomen.addColorStop(0,'#d6c6a6');abdomen.addColorStop(.35,'#8f8067');abdomen.addColorStop(.8,'#463c30');abdomen.addColorStop(1,'#191713');ellipse(-7,0,10,7.5,abdomen);
 // Organic chevrons and deterministic fine bristles.
 for(let i=0;i<4;i++){const ax=-13+i*3;segment(ax,-4,ax+2,0,.9,'#241e17');segment(ax+2,0,ax,4,.9,'#241e17');}for(let i=0;i<36;i++){const a=i*2.399;const bx=-7+Math.cos(a)*9,by=Math.sin(a)*7;segment(bx,by,bx+Math.cos(a)*1.8,by+Math.sin(a)*1.8,.4,'#e0d1b480');}
+for(let i=0;i<78;i++){
+ const r=Math.sqrt(i/78),a=i*2.39996,u=-7+9*r*Math.cos(a),v=6.9*r*Math.sin(a);
+ segment(u,v,u-1.6,v+v*.094,.42,i%3?'#ffe9bf65':'#150f0aad');
+}
+for(const side of [-1,1]){
+ ellipse(-7,side*4.6,2.1,1,'#eee0c2');ellipse(-12,side*3,1,.75,'#eeddbf');
+}
 const head=ctx.createRadialGradient(6,-3,1,5,0,9);head.addColorStop(0,'#877e70');head.addColorStop(.45,'#3b3732');head.addColorStop(1,'#151412');ellipse(5,0,8,7,head);ellipse(4,-3,3,1,'#e3dac120');
 for(const side of [-1,1]){const twitch=Math.sin(elapsed*15+side)*.9;segment(11,side*3,15+twitch,side*4.6,2,'#c1ae88');ellipse(15+twitch,side*4.6,1.6,1.1,'#99866a');}
-for(const [ex,ey,r] of [[11,-2.3,2.1],[11,2.3,2.1],[8.7,-5,1.25],[8.7,5,1.25]]){ellipse(ex,ey,r,r,'#08090a');ellipse(ex-.5,ey-.65,r*.28,r*.28,'#f6f0e2');}
+for(const [ex,ey,r] of [[11,-2.3,2.1],[11,2.3,2.1],[8.7,-5,1.25],[8.7,5,1.25]]){ellipse(ex,ey,r+.42,r+.42,'#bdad8e');ellipse(ex,ey,r,r,'#08090a');ellipse(ex-.5,ey-.65,r*.28,r*.28,'#f6f0e2');}
 ctx.restore();}
-function frame(time){if(!enabled||document.hidden){raf=0;return;}const dt=Math.min((time-last)/1000||.016,.04);last=time;update(dt);draw();raf=requestAnimationFrame(frame);}
+function frame(time){if(!enabled||document.hidden){raf=0;return;}if(time-last<(state==='idle'&&!pointer.active?65:15)){raf=requestAnimationFrame(frame);return}const dt=Math.min((time-last)/1000||.016,.04);last=time;update(dt);draw();raf=requestAnimationFrame(frame);}
 function sync(){toggle.setAttribute('aria-pressed',String(enabled));toggle.textContent='SPIDER / '+(enabled?'ON':'OFF');canvas.hidden=!enabled;if(!enabled){cancelAnimationFrame(raf);raf=0;}else if(!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(frame);}}
-addEventListener('pointermove',event=>{if(event.pointerType!=='mouse')return;const now=performance.now(),dt=Math.max(16,now-pointer.time),speed=Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)/dt*1000;pointer.x=event.clientX;pointer.y=event.clientY;pointer.active=true;pointer.time=now;if(speed>1600&&Math.hypot(pointer.x-x,pointer.y-y)<130&&state!=='flee')flee();},{passive:true});
+addEventListener('pointermove',event=>{if(event.pointerType!=='mouse')return;const now=performance.now(),dt=Math.max(16,now-pointer.time),speed=Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)/dt*1000;if(Math.hypot(event.clientX-attack.x,event.clientY-attack.y)>34)pointer.caught=false;pointer.x=event.clientX;pointer.y=event.clientY;pointer.active=true;pointer.time=now;if(speed>1600&&Math.hypot(pointer.x-x,pointer.y-y)<130&&state!=='flee')flee();},{passive:true});
 addEventListener('pointerdown',event=>{if(Math.hypot(event.clientX-x,event.clientY-y)<36)flee();},{passive:true});document.documentElement.addEventListener('pointerleave',()=>{pointer.active=false;});
 function remember(){try{sessionStorage.setItem('anansi-spider',JSON.stringify({x,y,angle,enabled}));}catch{}}
 addEventListener('pagehide',remember);addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',()=>{enabled=!reduced.matches&&fine.matches;sync();});toggle.addEventListener('click',()=>{enabled=!enabled;remember();sync();});resize();sync();
-})();
-
+})();</script>
+<script>
+if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
+ for(const card of document.querySelectorAll('.cap-card,.principle')){
+  card.addEventListener('pointermove',event=>{
+   const rect=card.getBoundingClientRect();
+   card.style.setProperty('--light-x',event.clientX-rect.left+'px');
+   card.style.setProperty('--light-y',event.clientY-rect.top+'px');
+  },{passive:true});
+ }
+}
 </script>
 </body></html>

@@ -3277,5 +3277,16 @@
 
   </script>
 <script src="/spider.js?v=20261113" defer></script>
+<script>
+if(matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
+ for(const card of document.querySelectorAll('.cap-card,.principle')){
+  card.addEventListener('pointermove',event=>{
+   const rect=card.getBoundingClientRect();
+   card.style.setProperty('--light-x',event.clientX-rect.left+'px');
+   card.style.setProperty('--light-y',event.clientY-rect.top+'px');
+  },{passive:true});
+ }
+}
+</script>
 </body>
 </html>

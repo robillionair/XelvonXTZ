@@ -18,3 +18,27 @@ body:has(.studio-index)::after{content:"";position:fixed;inset:0 0 auto;height:2
 .hero:has(#title)::after{border-color:#d6cbb63d;background:repeating-radial-gradient(circle,#d6cbb61a 0 1px,transparent 1px 65px);mask-image:linear-gradient(110deg,transparent,#000)}
 }}
 @media(prefers-reduced-motion:reduce){.studio-index a,.studio-index a span{transition:none}.hero-bg-img{animation:none}}
+/* A slow moving field of backlit filaments behind the opening scene. */
+@keyframes silk-breathe{from{transform:translate3d(-3%,2%,0) rotate(-5deg) scale(1.02)}to{transform:translate3d(4%,-3%,0) rotate(6deg) scale(1.14)}}
+@keyframes light-pass{0%,15%{background-position:165% center}80%,100%{background-position:-65% center}}
+@keyframes cut-in{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:none}}
+@keyframes frame-open{from{clip-path:inset(14% 6% round 20px)}to{clip-path:inset(0 round 18px)}}
+@keyframes tracking{from{letter-spacing:.085em;opacity:.5}to{letter-spacing:.04em;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+.hero-cine .hero-bg::after,.hero:has(#title)::after{
+ content:"";position:absolute;inset:-12% -15% -12% 32%;width:auto;height:auto;pointer-events:none;
+ background:repeating-radial-gradient(ellipse 66% 45% at 75% 65%,transparent 0 15px,#ffe3a82b 16px,transparent 17px 23px),radial-gradient(ellipse at 60% 58%,#dbb57824,transparent 53%);
+ mask-image:radial-gradient(ellipse at 54% 46%,#000 3%,transparent 69%);animation:silk-breathe 15s ease-in-out infinite alternate}
+.hero-cine h1,#title{background-image:linear-gradient(112deg,transparent 41%,#fff9e6aa 49%,transparent 57%),linear-gradient(180deg,#fff,#e1dccf 35%,#9f9684 77%,#625948);background-size:230% 100%,100% 100%;background-clip:text;-webkit-text-fill-color:transparent;animation:light-pass 10s ease-in-out infinite}
+.hero-cine h1+p,.hero .subtitle,.hero .actions,.hero .lead{animation:cut-in .85s .15s backwards}
+.hero .actions{animation-delay:.45s}
+.cap-card::after,.principle::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(300px circle at var(--light-x,50%) var(--light-y,50%),#ffe7ba26,transparent);opacity:0;transition:opacity .45s}
+.principle{position:relative}
+.cap-card:hover::after,.principle:hover::after{opacity:1}
+}
+@supports(animation-timeline:view()){
+@media(prefers-reduced-motion:no-preference) and (min-width:800px){
+.cap-card{animation:frame-open linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+.strand-rule h2.stone-pillar-title{animation:tracking linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+.studio-index>div{animation:rise-shot linear both;animation-timeline:view();animation-range:entry 0% entry 42%}
+}}

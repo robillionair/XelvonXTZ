@@ -10,3 +10,4 @@ These documentation/evidence updates do not change runtime code. The application
 ## 14 December 2026 — Studio visuals and directory
 
 Acceptance against f2cab06 covers preserving the video and editorial copy, showing all 18 supplied links, reducing image and rendering costs, and supporting native scroll transitions. All 18 tests passed. Six WebP images total 1,248,450 bytes versus 1,560,011 bytes. LinkedIn, Medium and IMDb require manual external verification. Rebuild the homepage CSS with npx tailwindcss@3.4.17 -c studio.config.cjs -i studio.css -o public/studio.min.css --minify.
+December 14 motion pass over 4ef4312. Acceptance covered successful catch, release on pointer escape, missed jump, motion preferences and existing download/link flows. All 20 tests passed. Footer video unchanged.
