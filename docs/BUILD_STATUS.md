@@ -7,3 +7,6 @@ ANANSI beta page is live at `https://robillionair.com/Anansi`. Git-connected Clo
 14/14 tests pass, production Worker dry-run passes, actual local runtime HTTP and restart persistence pass, desktop/mobile browser inspection passes. The one spider works across public pages. Linux is coming soon. Pilot is unsigned with plaintext workspaces/backups; no production application/security certification is implied.
 
 These documentation/evidence updates do not change runtime code. The application repository is separate; do not infer its last verified application commit from this website record.
+## 14 December 2026 — Studio visuals and directory
+
+Acceptance against f2cab06 covers preserving the video and editorial copy, showing all 18 supplied links, reducing image and rendering costs, and supporting native scroll transitions. All 18 tests passed. Six WebP images total 1,248,450 bytes versus 1,560,011 bytes. LinkedIn, Medium and IMDb require manual external verification. Rebuild the homepage CSS with npx tailwindcss@3.4.17 -c studio.config.cjs -i studio.css -o public/studio.min.css --minify.

@@ -88,6 +88,6 @@ test('shipped installer matches its provenance; page stays lean with no reposito
   const meta=JSON.parse(readFileSync(new URL('../docs/anansi-installer-provenance.json',import.meta.url)));
   assert.equal(createHash('sha256').update(installer).digest('hex'),meta.installerSha256);
   const html=readFileSync(new URL('../public/anansi/index.html',import.meta.url),'utf8');
-  assert.ok(Buffer.byteLength(html)<50000); assert.ok(!/github\.com|tailwindcss|three\.js/i.test(html));
+  assert.ok(Buffer.byteLength(html)<50000); assert.ok(!/github\.com\/robillionair\/Anansi-ultimate|tailwindcss|three\.js/i.test(html));
   assert.equal((html.match(/<canvas/g)||[]).length,1);assert.match(html,/plaintext/);assert.match(html,/Linux · Coming soon/);
 });

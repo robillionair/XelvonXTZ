@@ -1,0 +1,20 @@
+.studio-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 5vw;max-width:1320px;margin:auto;padding:clamp(50px,7vw,100px) 6%;background:radial-gradient(ellipse at 50% 0,#30291e55,transparent 70%),#060607;border-block:1px solid #d6cbb62b;color:#eee8dd;text-align:left;position:relative;z-index:2}
+.studio-index>p{grid-column:1/-1;color:#c6b99f;font:11px monospace;letter-spacing:.22em;margin:0}
+.studio-index h3{font:400 clamp(23px,2.2vw,34px)/1.2 Georgia,serif;color:#f5eee2;margin:0 0 24px}
+.studio-index a{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid #ffffff1c;color:#cac8c5;font:14px/1.5 system-ui;text-decoration:none;transition:color .25s,padding .3s}
+.studio-index a span{color:#baa888;transition:transform .3s}
+.studio-index a:is(:hover,:focus-visible){padding-left:9px;color:white;border-color:#bfab86}
+.studio-index a:hover span{transform:translate(3px,-3px)}
+@media(max-width:760px){.studio-index{grid-template-columns:1fr}.studio-index h3{margin-bottom:10px}}
+@keyframes rise-shot{from{opacity:.15;translate:0 45px;clip-path:inset(0 0 60%)}to{opacity:1;translate:0;clip-path:inset(0)}}
+@keyframes dolly{from{scale:1.04;translate:0 -2%}to{scale:1.17;translate:0 5%}}
+@keyframes exposure{from{scale:0 1}to{scale:1 1}}
+@supports(animation-timeline:view()){
+@media(prefers-reduced-motion:no-preference){
+body:has(.studio-index)::after{content:"";position:fixed;inset:0 0 auto;height:2px;z-index:9999;pointer-events:none;background:linear-gradient(90deg,#76664c,#e8d5b3 85%,white);box-shadow:0 0 12px #dfc79c99;transform-origin:left;animation:exposure linear both;animation-timeline:scroll(root)}
+:is(.strand-rule,.section,.studio-index) :is(h2,h3),.principle,.audience p,.cycle span{animation:rise-shot linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
+.hero-bg,.hero:has(#title)::before,.cine-img{animation:dolly linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+.hero:has(#title)::before{background-position:60% center;opacity:.63}
+.hero:has(#title)::after{border-color:#d6cbb63d;background:repeating-radial-gradient(circle,#d6cbb61a 0 1px,transparent 1px 65px);mask-image:linear-gradient(110deg,transparent,#000)}
+}}
+@media(prefers-reduced-motion:reduce){.studio-index a,.studio-index a span{transition:none}.hero-bg-img{animation:none}}
