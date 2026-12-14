@@ -165,16 +165,6 @@
               drop-shadow(0 14px 18px rgba(0, 0, 0, 0.95));
     }
 
-    /* Desktop 3D Gold Mouse Pointer */
-    @media (hover: hover) and (pointer: fine) {
-      *, *::before, *::after {
-        cursor: url('/assets/gold-cursor-32.png') 2 2, auto !important;
-      }
-      a, button, [role="button"], input, select, textarea, label, .clickable, summary, input[type="radio"] {
-        cursor: url('/assets/gold-cursor-32.png') 2 2, pointer !important;
-      }
-    }
-
     @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
       .stone-pillar-title { -webkit-text-fill-color: #E5E7EB; background: none; }
     }
@@ -409,7 +399,7 @@
 <link rel="stylesheet" href="/sequence.css"></head>
 <body class="selection:bg-white/15 selection:text-white">
   <!-- Gold Cursor Trailing Aura (Desktop Only) -->
-  <div id="gold-cursor-aura" class="hidden md:block pointer-events-none fixed z-[9999] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(214,203,182,0.45)] bg-[radial-gradient(circle,rgba(244,208,104,0.22)_0%,transparent_70%)] w-8 h-8 opacity-0 transition-opacity duration-300"></div>
+
 
   <!-- Top status bar removed per specification -->
 
@@ -1932,35 +1922,7 @@
     })();
 
     // -----------------------------------------------------------------------
-    // GOLD MOUSE POINTER LUXURY FOLLOWER (DESKTOP)
-    // -----------------------------------------------------------------------
-    (function initGoldCursorFollower() {
-      if (window.matchMedia('(hover: none)').matches) return;
-      var aura = document.getElementById('gold-cursor-aura');
-      if (!aura) return;
-
-      var mouseX = -100, mouseY = -100;
-      var currentX = -100, currentY = -100;
-      var active = false;
-
-      window.addEventListener('mousemove', function(e) {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        if (!active) {
-          active = true;
-          aura.style.opacity = '1';
-        }
-      }, { passive: true });
-
-      function renderAura() {
-        currentX += (mouseX - currentX) * 0.15;
-        currentY += (mouseY - currentY) * 0.15;
-        aura.style.left = currentX.toFixed(1) + 'px';
-        aura.style.top = currentY.toFixed(1) + 'px';
-        requestAnimationFrame(renderAura);
-      }
-      requestAnimationFrame(renderAura);
-    })();
+    
 
     // -----------------------------------------------------------------------
     // INPUT SANITIZATION GUARD (SAFE & FAST INTAKE)

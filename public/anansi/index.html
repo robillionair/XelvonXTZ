@@ -109,30 +109,73 @@ function weave(){
 }
 function draw(){ctx.clearRect(0,0,112,112);canvas.style.transform=`translate3d(${(x-56).toFixed(2)}px,${(y-56).toFixed(2)}px,0)`;ctx.save();ctx.translate(56,56);if(state==="wrap")weave();ctx.rotate(angle);const crouch=state==='crouch'?1-Math.min(clock/.4,1)*.08:1;ctx.scale(crouch,crouch);
 // Contact shadow grows and separates during the jump.
-ctx.save();ctx.translate(2+jump*.25,3+jump*.6);ctx.filter='blur(2px)';ellipse(-3,0,17+jump*.3,12+jump*.2,'rgba(0,0,0,.7)');ctx.restore();ctx.translate(0,-jump);
+ctx.save();ctx.translate(2+jump*.25,3+jump*.6);ctx.filter='blur(2px)';ellipse(-3,0,17+jump*.3,12+jump*.2,'rgba(0,0,0,.7)');ctx.restore();ctx.scale(1+jump*.024,1+jump*.024);
+const lx=-Math.cos(angle)-.55*Math.sin(angle),ly=Math.sin(angle)-.55*Math.cos(angle);
+function shell(u,v,w,h,tones){
+ const g=ctx.createRadialGradient(u+w*lx*.34,v+h*ly*.36,.2,u,v,w);
+ tones.forEach((tone,i)=>g.addColorStop(i/(tones.length-1),tone));
+ ellipse(u,v,w,h,g);
+}
 feet.forEach(leg=>{const hip={x:[7,3,-2,-6][leg.row],y:leg.side*5};const dx=leg.x-x,dy=leg.y-y;let fx=Math.cos(angle)*dx+Math.sin(angle)*dy,fy=-Math.sin(angle)*dx+Math.cos(angle)*dy;fy-=leg.side*leg.lift*.8;
 // Analytic two-bone IK; the knee is the intersection of two reach circles.
 const a=14,b=16,ux=fx-hip.x,uy=fy-hip.y,d=clamp(Math.hypot(ux,uy),.01,a+b-.01),dir=Math.atan2(uy,ux),offset=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));const bend=dir+leg.side*(leg.row<2?-1:1)*offset;const kx=hip.x+Math.cos(bend)*a,ky=hip.y+Math.sin(bend)*a;
-ellipse(kx,ky,1.65,1.65,'#352c24');
-segment(hip.x+1,hip.y+3,kx+1,ky+3,3,'#0008');segment(kx+1,ky+3,fx+1,fy+3,2,'#0008');segment(hip.x,hip.y,kx,ky,2.8,'#4e4943');segment(hip.x-.4,hip.y-.5,kx-.4,ky-.5,.7,'#b2a897');segment(kx,ky,fx,fy,1.6,'#8a7d67');segment(kx-.3,ky-.4,fx-.3,fy-.4,.5,'#ded2b7');
-for(const t of [.22,.61]){
- const sx=kx+(fx-kx)*t,sy=ky+(fy-ky)*t;
- segment(sx,sy,sx+(fx-kx)*.11,sy+(fy-ky)*.11,1.8,'#372e26');
+// Broad femora, narrow tarsi and short reflective bands at the joints.
+const thick=leg.row===0?3.9:leg.row===3?3.2:2.7;
+const ankleX=kx+(fx-kx)*.74,ankleY=ky+(fy-ky)*.74;
+function bone(ax,ay,bx,by,width){
+ segment(ax+1,ay+2,bx+1,by+2,width+1,'#0006');
+ segment(ax,ay,bx,by,width,'#211d19');
+ segment(ax+lx*.36,ay+ly*.36,bx+lx*.36,by+ly*.36,width*.68,'#716052');
+ segment(ax+lx*.74,ay+ly*.74,bx+lx*.74,by+ly*.74,.48,'#eedfc4');
+ for(const f of [.18,.77]){
+  const u=ax+(bx-ax)*f,v=ay+(by-ay)*f;
+  segment(u,v,u+(bx-ax)*.1,v+(by-ay)*.1,width*.89,'#cab694');
+ }
+ for(let j=1;j<7;j++){
+  const t=j/7,u=ax+(bx-ax)*t,v=ay+(by-ay)*t;
+  segment(u,v,u+(bx-ax)*.13-lx,v+leg.side*(1.3+j%3*.45),.34,'#eadac297');
+ }
 }
-for(let j=1;j<=4;j++){const t=j/5,hx=kx+(fx-kx)*t,hy=ky+(fy-ky)*t;segment(hx,hy,hx-1.3,hy+leg.side*2,.4,'#c4b8a080');}});
-const abdomen=ctx.createRadialGradient(-9,-3,1,-7,0,11);abdomen.addColorStop(0,'#d6c6a6');abdomen.addColorStop(.35,'#8f8067');abdomen.addColorStop(.8,'#463c30');abdomen.addColorStop(1,'#191713');ellipse(-7,0,10,7.5,abdomen);
-// Organic chevrons and deterministic fine bristles.
-for(let i=0;i<4;i++){const ax=-13+i*3;segment(ax,-4,ax+2,0,.9,'#241e17');segment(ax+2,0,ax,4,.9,'#241e17');}for(let i=0;i<36;i++){const a=i*2.399;const bx=-7+Math.cos(a)*9,by=Math.sin(a)*7;segment(bx,by,bx+Math.cos(a)*1.8,by+Math.sin(a)*1.8,.4,'#e0d1b480');}
-for(let i=0;i<78;i++){
- const r=Math.sqrt(i/78),a=i*2.39996,u=-7+9*r*Math.cos(a),v=6.9*r*Math.sin(a);
- segment(u,v,u-1.6,v+v*.094,.42,i%3?'#ffe9bf65':'#150f0aad');
-}
+bone(hip.x,hip.y,kx,ky,thick);
+bone(kx,ky,ankleX,ankleY,thick*.66);
+segment(ankleX,ankleY,fx,fy,1.24,'#ae9980');
+ellipse(fx,fy,.85,.7,'#433c35');
+shell(kx,ky,1.65,1.52,['#dac8a3','#796551','#28221f']);
+});
+ctx.save();
+ctx.rotate(.032*Math.sin(elapsed*3));
+ctx.scale(1,1+.023*Math.sin(elapsed*4));
+shell(-8,0,9.7,7.35,['#927866','#655246','#443830','#1b1918','#08090b']);
 for(const side of [-1,1]){
- ellipse(-7,side*4.6,2.1,1,'#eee0c2');ellipse(-12,side*3,1,.75,'#eeddbf');
+ for(let j=0;j<4;j++){
+  const u=-14+j*3.1,v=side*(2.5+j*.66);
+  segment(u,v,u+1.6,v-side*1.35,1.45,j===2?'#f3e5c7':'#bdab91');
+ }
 }
-const head=ctx.createRadialGradient(6,-3,1,5,0,9);head.addColorStop(0,'#877e70');head.addColorStop(.45,'#3b3732');head.addColorStop(1,'#151412');ellipse(5,0,8,7,head);ellipse(4,-3,3,1,'#e3dac120');
-for(const side of [-1,1]){const twitch=Math.sin(elapsed*15+side)*.9;segment(11,side*3,15+twitch,side*4.6,2,'#c1ae88');ellipse(15+twitch,side*4.6,1.6,1.1,'#99866a');}
-for(const [ex,ey,r] of [[11,-2.3,2.1],[11,2.3,2.1],[8.7,-5,1.25],[8.7,5,1.25]]){ellipse(ex,ey,r+.42,r+.42,'#bdad8e');ellipse(ex,ey,r,r,'#08090a');ellipse(ex-.5,ey-.65,r*.28,r*.28,'#f6f0e2');}
+ellipse(-7,0,2.4,1.65,'#efdfbf');
+function fur(cx,w,h,count){
+ for(let i=1;i<=count;i++){
+  const a=i*2.399963,r=Math.sqrt(i/count),u=Math.cos(a)*r,v=Math.sin(a)*r;
+  const light=u*lx+v*ly;
+  segment(cx+w*u,h*v,cx+w*u-1.1+u*.75,h*v+v*1.65,.43,
+   i%4===0?'#100e0ab0':light>.42?'#fff3d4b8':'#d6b99b52');
+ }
+}
+fur(-8,9.5,7.1,170);ctx.restore();
+shell(4,0,8.9,8.1,['#857261','#4a413a','#232322','#100f10','#050505']);
+fur(4,8.65,7.85,130);
+for(const side of [-1,1]){
+ segment(3,side*6.6,8,side*5.7,1.4,'#e2d4b9');
+ shell(12,side*1.5,2.65,1.5,['#90b7a3','#335451','#141820']);
+ const twitch=Math.sin(elapsed*17+side)*(.25+.75*Math.pow(Math.sin(elapsed*2),8));
+ segment(10,side*4,15+twitch,side*5,2,'#766655');
+ shell(15+twitch,side*5,2.35,1.55,['#fff3d4','#c4b397','#473e33']);
+ for(const [u,v,r] of [[10.5,2.35,2.24],[8.65,5.25,1.27],[5.3,6.6,.64],[2,6.3,.86]]){
+  ellipse(u,v*side,r+.36,r+.36,'#b3a68e');
+  shell(u,v*side,r,r,['#657786','#10131a','#010203','#15191c']);
+  ellipse(u+lx*r*.39,v*side+ly*r*.39,r*.23,r*.23,'#fffdf7');
+ }
+}
 ctx.restore();}
 function frame(time){if(!enabled||document.hidden){raf=0;return;}if(time-last<(state==='idle'&&!pointer.active?65:15)){raf=requestAnimationFrame(frame);return}const dt=Math.min((time-last)/1000||.016,.04);last=time;update(dt);draw();raf=requestAnimationFrame(frame);}
 function sync(){toggle.setAttribute('aria-pressed',String(enabled));toggle.textContent='SPIDER / '+(enabled?'ON':'OFF');canvas.hidden=!enabled;if(!enabled){cancelAnimationFrame(raf);raf=0;}else if(!document.hidden&&!raf){last=performance.now();raf=requestAnimationFrame(frame);}}
