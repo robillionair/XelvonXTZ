@@ -178,7 +178,7 @@ Key Studio Facts:
 - ANANSI Ultimate: Deterministic local-first memory & context compiler eliminating AI context rot (Coming Soon).
 - DrosophiLLM: Open-source neuromorphic research splicing 139,255 biological Drosophila FlyWire neurons and 2,613,129 directed synapses into Qwen2.5-0.5B layers 18-23 via CSR sparse matrices & Dale's Law (0.70 MB vs 16 MB dense = 22.8x compression, 2.00x speedup).
 - Degenerate Fly: 24/7 autonomous 3D avatar broadcast on Kick (kick.com/degenaratefly) running on a self-built 48V LiFePO4 bare-metal GPU cluster.
-- B2B Studio Benchmarks: Proof-of-Architecture Pilot (~€3,000, 10-Day Sprint, 100% credited), Turnkey Autonomous System Build (~€12,000–€18,000, 3–4 Weeks), Dedicated Systems Retainer (~€9,500/mo). Direct contact: human@robillionai.com. Never mention team headcount numbers.`;
+- B2B Studio Benchmarks: Proof-of-Architecture Pilot (~€3,000, 10-Day Sprint, 100% credited), Turnkey Autonomous System Build (~€12,000–€18,000, 3–4 Weeks), Dedicated Systems Retainer (~€9,500/mo). Direct contact: human@robillionair.com. Never mention team headcount numbers.`;
 
     if (apiKey) {
       const candidates = [preferredModel, 'nvidia/nemotron-3.5-super-vl:free', 'nvidia/nemotron-3.5-lightning:free', 'nvidia/nemotron-3-super-120b-a12b:free'];
@@ -215,7 +215,7 @@ Key Studio Facts:
 
     return res.json({
       ok: true,
-      reply: `**SOVEREIGN ARCHITECTURAL SYNTHESIS // ROBILLIONAIR OÜ**\n- **Diagnostic:** Your query (*"${prompt.slice(0, 75)}"*) maps directly to our deterministic execution stack—eliminating agency middleware and cloud token bloat.\n- **Recommended Topology:** Deploy a local-first **ANANSI** memory vault paired with sparse neuromorphic routing (**DrosophiLLM** 22.8× CSR compression) or WebGL2 spatial runtime.\n- **Execution Anchor:** Start with **Benchmark 01: Proof-of-Architecture Pilot (~€3,000 · 10-Day Sprint, 100% credited)** or **Benchmark 02: Turnkey System Build (~€12k–€18k · 3–4 Weeks)** via \`human@robillionai.com\`.`,
+      reply: `**SOVEREIGN ARCHITECTURAL SYNTHESIS // ROBILLIONAIR OÜ**\n- **Diagnostic:** Your query (*"${prompt.slice(0, 75)}"*) maps directly to our deterministic execution stack—eliminating agency middleware and cloud token bloat.\n- **Recommended Topology:** Deploy a local-first **ANANSI** memory vault paired with sparse neuromorphic routing (**DrosophiLLM** 22.8× CSR compression) or WebGL2 spatial runtime.\n- **Execution Anchor:** Start with **Benchmark 01: Proof-of-Architecture Pilot (~€3,000 · 10-Day Sprint, 100% credited)** or **Benchmark 02: Turnkey System Build (~€12k–€18k · 3–4 Weeks)** via \`human@robillionair.com\`.`,
       model: 'nvidia/nemotron-3.5-super-vl:free (Sovereign Edge Core)',
       source: 'sovereign-edge-core'
     });
